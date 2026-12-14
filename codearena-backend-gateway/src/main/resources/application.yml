@@ -1,0 +1,49 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+    gateway:
+      httpclient:
+        pool:
+          type: fixed
+          max-connections: 80
+          acquire-timeout: 30000
+      routes:
+        - id: codearena-user-ws
+          uri: lb:ws://codearena-backend-user-service
+          predicates:
+            - Path=/api/user/ws
+        - id: codearena-backend-user-service
+          uri: lb://codearena-backend-user-service
+          predicates:
+            - Path=/api/user/**
+        - id: codearena-backend-question-service
+          uri: lb://codearena-backend-question-service
+          predicates:
+            - Path=/api/question/**
+        - id: codearena-backend-judge-service
+          uri: lb://codearena-backend-judge-service
+          predicates:
+            - Path=/api/judge/**
+        - id: codearena-backend-mall-service
+          uri: lb://codearena-backend-mall-service
+          predicates:
+            - Path=/api/mall/**
+        - id: codearena-backend-forum-service
+          uri: lb://codearena-backend-forum-service
+          predicates:
+            - Path=/api/forum/**
+  application:
+    name: codearena-backend-gateway
+  main:
+    web-application-type: reactive
+server:
+  port: 8101
+knife4j:
+  gateway:
+    enable: true
+    strategy: discover
+    discover:
+      enable: true
+      version: swagger2
