@@ -1,0 +1,47 @@
+spring:
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  application:
+    name: codearena-backend-forum-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+  datasource:
+    url: jdbc:mysql://localhost:3306/codearena
+    username: root
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  redis:
+    database: 1
+    host: localhost
+    port: 6379
+  session:
+    redis:
+      namespace: codearena:session
+    store-type: redis
+    timeout: 30d
+server:
+  tomcat:
+    accept-count: 2048
+  port: 8106
+  servlet:
+    context-path: /api/forum
+    session:
+      cookie:
+        name: CODEARENA_SESSION
+        path: /api
+        max-age: 30d
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+
+knife4j:
+  enable: true
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 3000
+        readTimeout: 45000
