@@ -1,5 +1,9 @@
 # CodeArena 网页端
 
+## 从仓库根目录执行
+
+`npm ci --prefix frontend` 安装锁定版本，`npm run dev --prefix frontend` 启动开发服务器。提交前执行 `npm run build --prefix frontend` 和 `npm test --prefix frontend`。参阅[完整联调说明](../docs/testing.md#integration)了解四组用例的运行条件。
+
 同一个 Vue 3 工程提供中文用户端和 `/admin` 管理区，管理员从账号菜单进入。登录后可使用提交记录、消息中心、社区、积分与订单。访客可以浏览首页和题库。
 
 ## 本地启动

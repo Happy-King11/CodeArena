@@ -1,5 +1,30 @@
 # CodeArena 架构
 
+## 从浏览器到判题结果
+
+```mermaid
+sequenceDiagram
+    actor U as 练习者
+    participant W as 网页
+    participant G as 网关
+    participant Q as 题目服务
+    participant J as 判题服务
+    participant S as 执行器
+    U->>W: 选择已有题目并提交
+    W->>G: 携带登录会话提交代码
+    G->>Q: 转发提交
+    Q-->>W: 经网关返回提交编号
+    Q->>J: 异步触发评测
+    J->>S: 发送程序与输入
+    S-->>J: 执行结果与资源消耗
+    J->>Q: 更新提交结果
+    W->>G: 查询提交记录
+    G->>Q: 读取状态
+    Q-->>W: 经网关返回判题结果
+```
+
+浏览器通过同源 `/api` 访问网关，通知使用 `/api/user/ws`。沙箱地址和密钥只由后端使用。隔离测试替换执行器，保留网关和六个服务的真实通信。三个共享模块分别承担通用工具、数据模型和服务间调用。
+
 ```mermaid
 flowchart LR
     Client --> Gateway

@@ -1,5 +1,15 @@
 # 部署与运维
 
+<a id="idea"></a>
+## IDEA 导入和旧路径排错
+
+1. 对仓库根目录和 `backend/` 分别执行 `git rev-parse --show-toplevel`，两个结果应指向同一仓库。无需在 backend 内初始化 Git。
+2. 使用 JDK 11。在 Maven 面板取消关联已经不存在的旧根 POM，保留 `backend/pom.xml`，重新加载 Maven 项目。不要逐个添加子模块。
+3. 聚合工程应有九个子模块。判题模块的路径为 `backend/codearena-backend-judge-service`。如果启动项仍指向旧目录，在运行配置中重新选择模块及工作目录。
+4. 在仓库根运行 `mvn -f backend/pom.xml validate`。命令通过而 IDE 仍报告旧路径时，再考虑清理 IDE 缓存并重启。
+
+`backend/src/` 保留历史演示代码，不参与 Maven 聚合构建。服务启动用各子模块生成的 JAR。
+
 ## 环境
 
 使用 JDK 11、Maven 3.9、MySQL 8、Redis 7+ 和 Nacos 2.x。Redis 默认单节点 DB 1，建议开启持久化，使用独立实例。Redis Functions 在实例级生效。部署时确认目标函数库属于本项目。服务端口仅向内部网络开放，对外只开放网关。为 Nacos、MySQL、Redis 配置独立凭据及网络访问控制。
