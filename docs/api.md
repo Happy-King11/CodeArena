@@ -60,6 +60,7 @@ WebSocket 入口为 ws://localhost:8101/api/user/ws，连接时携带登录 Cook
 | POST /mall/product/add | 管理员，JSON name、categoryId、price、stock、physical |
 | POST /mall/product/update | 管理员，id、onSale、restock。restock 为增量，单纯上下架时传 0 |
 | POST /mall/product/list/page | JSON current、pageSize、categoryId、name |
+| POST /mall/product/admin/list | 管理员，JSON current、pageSize、可选 categoryId、name、onSale。省略 onSale 查全部，false 只查下架，true 只查在售。返回分页 records 和 total。普通商品列表始终只返回在售。 |
 | GET /mall/product/get | id |
 | POST /mall/address/add | JSON contact、phone、address |
 | GET /mall/address/list | 当前用户的地址 |
@@ -70,6 +71,7 @@ WebSocket 入口为 ws://localhost:8101/api/user/ws，连接时携带登录 Cook
 | POST /mall/order/add | JSON requestId、productId、quantity、addressId；fromCart=true 表示批量兑换 |
 | POST /mall/order/list/page、/mall/order/admin/list | JSON current、pageSize，分别查询本人订单及管理员全部订单 |
 | GET /mall/order/detail | id |
+| GET /mall/order/admin/detail | 管理员，查询参数 id。返回 data.order 订单摘要和 data.items 明细数组，每项含 productId、productName、price、quantity。订单不存在返回 40400。买家原接口仍校验归属，仅返回明细数组。 |
 | POST /mall/order/cancel、/mall/order/complete | id，取消或确认收货 |
 | POST /mall/order/process | 管理员，id；首次处理实物单进入 READY，再传 tracking 发货；虚拟单直接完成 |
 | POST /mall/seckill/add | 管理员，JSON productId、price、stock、startAt、endAt，时间用毫秒时间戳 |
@@ -99,3 +101,21 @@ WebSocket 入口为 ws://localhost:8101/api/user/ws，连接时携带登录 Cook
 | GET /forum/feed/list | 首次无参数，后续传上次返回的 max 和 offset |
 
 普通分页默认每页 10 条，业务查询限制每页最多 20 条。active=true 表示建立关系，false 表示撤销。
+
+## 账号与题库管理
+
+下表接口仅管理员可以调用。普通用户使用公开题面和代码提交接口，不能创建、修改或删除题目。论坛的题解审核独立运行。
+
+| 方法和路径 | 参数 |
+|---|---|
+| POST /user/list/page | JSON current、pageSize、可选 userName、userRole |
+| GET /user/get | 查询参数 id |
+| POST /user/add | JSON userAccount、userPassword、userName、userRole、可选 userAvatar |
+| POST /user/update | JSON id、userName、userAvatar、userProfile、userRole |
+| POST /user/delete | JSON id |
+| POST /question/list/page | JSON current、pageSize、可选 title、tags、difficulty |
+| POST /question/add | JSON title、content、tags 字符串数组、difficulty（1 到 3）、answer、judgeCase 数组和 judgeConfig 对象 |
+| POST /question/update、/question/edit | JSON id 与修改字段。编辑表单将完整题目中的 tags、judgeCase 和 judgeConfig 从 JSON 字符串还原为数组或对象再提交。 |
+| POST /question/delete | JSON id |
+
+完整题目接口 `GET /question/get?id=…` 沿用原有作者或管理员读取规则。判题用例的每项包含 input 和 output，限制包含 timeLimit 和 memoryLimit。管理端应避免在有待判提交时更换测试用例，判题服务按题号读取执行时的配置。

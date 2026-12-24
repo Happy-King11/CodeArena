@@ -21,7 +21,7 @@
 
 ## 初始化
 
-在项目根目录通过 mysql 客户端运行以下语句。
+从仓库根目录进入 `backend`，下列数据库、Redis 和 Maven 命令均以此目录为起点。通过 mysql 客户端运行以下语句。
 
 ```sql
 source sql/create_table.sql
