@@ -1,0 +1,52 @@
+name: Full integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+          cache-dependency-path: backend/**/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build backend and web app
+        shell: pwsh
+        run: |
+          mvn -B -ntp -f backend/pom.xml clean verify
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix frontend --replace-registry-host=always --no-audit --no-fund
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build --prefix frontend
+      - name: Run isolated MySQL, Redis, Nacos and six services with a simulated judge
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/integration.ps1
+      - name: Record scope
+        if: always()
+        shell: pwsh
+        run: |
+          "Commit $env:GITHUB_SHA | ${{ job.status }} | Windows + simulated judge. Real code execution was not tested." >> $env:GITHUB_STEP_SUMMARY

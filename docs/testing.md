@@ -1,5 +1,23 @@
 # CodeArena 验证报告
 
+<a id="integration"></a>
+## 如何复现本次重构的检查
+
+命令从仓库根执行。基础检查可单独运行，在没有后端的情况下，访客页会使用演示内容，控制台可能出现网关连接失败提示。
+
+| 入口 | 范围 |
+| --- | --- |
+| `mvn -B -ntp -f backend/pom.xml clean verify` | 聚合工程、六个服务包和 JUnit 测试 |
+| `npm ci --prefix frontend` 后执行 `npm run build --prefix frontend` | 锁定依赖、类型检查、Vite 构建 |
+| `npm test --prefix frontend` | 本机 Chrome 检查访客首页，缺少隔离环境时跳过另外三组 |
+| `python backend/tests/integration.py --web` | 在已构建的 Windows 环境创建临时实例，运行后端回归和全部四组浏览器用例 |
+
+完整联调需要先启动本机 Nacos 2.x（8848），并确保 `java`、`node`、`python`、`mysqld`、`mysql`、`mysqladmin`、`redis-server`、`redis-cli` 和 Chrome 可用。脚本使用临时 MySQL 13308、Redis 16388、模拟执行器 18090、服务 18101 至 18106，以及网页 5174。预览模式改用 5175。两种模式不能同时运行。仅使用测试机，避免与业务实例共享端口或数据。
+
+[基础工作流](../.github/workflows/checks.yml)在推送和 PR 时执行 Maven、前端构建及访客用例。[完整联调](../.github/workflows/integration.yml)仅由维护者在 GitHub Actions 的 **Full integration → Run workflow** 选择 `main` 手动触发。它使用独立的 Windows 托管环境，准备 Nacos 和 Redis，使用镜像内的 MySQL 和 Chrome。工作流结果以对应提交的运行记录为准。
+
+本地重构副本已验证六项 JUnit 测试、四组浏览器业务用例和临时实例回归。Vite 提示 Monaco 编辑器分包约 2.28 MB（压缩前）。首页与题库截图来自临时数据。真实沙箱、生产部署和压力测试不在本次回归范围内。
+
 ## 2026-12-24 网页联调
 
 本次使用 Windows、Node.js 24、JDK 11、Maven 3.9.12 和本机 Chrome。验证环境在临时数据库中导入示例数据，使用独立 Redis、Nacos 测试分组、六个后端进程和模拟执行器。前端测试从 5174 端口代理到网关 18101。

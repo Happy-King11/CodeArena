@@ -1,5 +1,9 @@
 # HTTP 接口
 
+## 网页端联调
+
+开发环境访问 `http://localhost:5173/api/question/daily/get`，由 Vite 转发到网关 `http://localhost:8101/api/question/daily/get`。修改 [frontend/.env.example](../frontend/.env.example) 对应的本地副本 `.env.local` 时，`CODEARENA_PROXY` 只填写网关来源。登录后浏览器自动携带会话 Cookie，通知连接使用同源 `/api/user/ws`。联调脚本将两个端口分别替换为 5174 和 18101。
+
 网关基址为 http://localhost:8101/api 。下表的路径都相对此基址。请求体标注 JSON，其余参数使用查询字符串。响应使用 code、data、message，code 为 0 表示成功。管理员角色为 admin，普通用户为 user。注册后须登录，跨请求保存 CODEARENA_SESSION。雪花 ID 应由客户端以无损方式解析，不能转成低精度浮点数。
 
 ## 用户与提交

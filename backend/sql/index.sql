@@ -1,0 +1,13 @@
+USE codearena;
+CREATE INDEX idx_fans ON user_follow (followId, userId);
+CREATE INDEX idx_message ON user_message (userId, createTime);
+CREATE INDEX idx_question_user ON question_submit (userId, questionId, createTime);
+CREATE INDEX idx_pending ON question_submit (status, updateTime);
+CREATE INDEX idx_reward ON question_reward_event (sent, attempts);
+CREATE INDEX idx_history ON point_record (userId, createTime);
+CREATE INDEX idx_orders ON mall_order (userId, createTime);
+CREATE INDEX idx_reservations ON mall_seckill_order (activityId, userId);
+CREATE INDEX idx_hot ON forum_post (status, isDelete, thumbNum, id);
+CREATE INDEX idx_discuss ON forum_post (questionId, status, id);
+CREATE INDEX idx_reply ON forum_comment (postId, parentId, id);
+CREATE INDEX idx_favourites ON forum_favour (userId, postId);
