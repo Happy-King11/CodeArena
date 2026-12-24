@@ -49,6 +49,19 @@ java "-Duser.timezone=Asia/Shanghai" -jar codearena-backend-user-service/target/
 
 网关使用 codearena-backend-gateway 目录及同名 JAR。通过 Nacos 确认六个实例健康。浏览器可查看业务服务的 /api/user/doc.html、/api/question/doc.html、/api/mall/doc.html 和 /api/forum/doc.html。管理员登录后在活动有效期内调用 POST /api/mall/seckill/warm?id=301 预热样例活动。示例商品库存 200 件，另有 100 件预留给活动。
 
+## 服务端口
+
+| 服务模块 | 默认端口 | 联调端口 | 访问入口 |
+| --- | --- | --- | --- |
+| gateway | 8101 | 18101 | `/api` |
+| user-service | 8102 | 18102 | `/api/user` |
+| question-service | 8103 | 18103 | `/api/question` |
+| judge-service | 8104 | 18104 | 仅服务间调用 |
+| mall-service | 8105 | 18105 | `/api/mall` |
+| forum-service | 8106 | 18106 | `/api/forum` |
+
+浏览器只连接网关，业务服务端口供内部调用。开发、预览、回归分别使用网页端口 5173、5175、5174。
+
 ## 监控与恢复
 
 - 检查 question_reward_event 的 sent、notified 和 attempts，排查长期未处理事件与对应 Feign 服务。
